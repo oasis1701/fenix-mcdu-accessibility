@@ -342,7 +342,29 @@
 
             ariaLabel += `, ${color}`;
 
-            html += `<div class="${rowClass}" data-row="${rowIndex}" data-y="${rowY}" tabindex="0" aria-label="${ariaLabel}"><span class="mcdu-row-content" style="color: ${row.elements[0]?.fillStyle || row.elements[0]?.strokeStyle || '#fff'}">${escapeHtml(displayText)}</span></div>`;
+            // Build HTML with individual colors preserved
+            // Extract prefix (like "1. " or "Title: ") from displayText
+            const prefixMatch = displayText.match(/^(Title: |\d+\. |Scratchpad: )/);
+            const prefix = prefixMatch ? prefixMatch[0] : '';
+
+            // Render each text element with its own color
+            let coloredContent = '';
+            const sortedElements = [...row.elements].sort((a, b) => a.x - b.x);
+            sortedElements.forEach((el, idx) => {
+                const elColor = el.fillStyle || el.strokeStyle || '#fff';
+
+                // Add spacing between elements if there's a significant gap
+                if (idx > 0) {
+                    const distance = el.x - sortedElements[idx - 1].x;
+                    if (distance > 50) {
+                        coloredContent += ' ';
+                    }
+                }
+
+                coloredContent += `<span style="color: ${elColor}">${escapeHtml(el.text)}</span>`;
+            });
+
+            html += `<div class="${rowClass}" data-row="${rowIndex}" data-y="${rowY}" tabindex="0" aria-label="${ariaLabel}"><span class="mcdu-row-content">${escapeHtml(prefix)}${coloredContent}</span></div>`;
         });
 
         html += '</div>';
