@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Fenix A320 MCDU Accessibility",
+  "version": "1.0.0",
+  "description": "Makes the Fenix A320 web MCDU screen reader accessible by capturing canvas text rendering",
+  "permissions": [
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:8083/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:8083/*"],
+      "js": ["content.js"],
+      "css": ["accessible-mcdu.css"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["inject.js"],
+      "matches": ["http://localhost:8083/*"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

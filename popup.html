@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCDU Accessibility</title>
+    <style>
+        body {
+            width: 300px;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #00ff00;
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 18px;
+            margin: 0 0 15px 0;
+            text-align: center;
+            color: #00ff00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .status {
+            background: rgba(0, 50, 0, 0.3);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .status-label {
+            color: #00cc00;
+        }
+
+        .status-value {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: rgba(0, 50, 0, 0.3);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .instructions h2 {
+            font-size: 14px;
+            margin: 0 0 10px 0;
+            color: #00ff00;
+        }
+
+        .instructions ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        kbd {
+            background: #00ff00;
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 11px;
+            color: #00aa00;
+        }
+
+        a {
+            color: #00ff00;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Toggle switch styles */
+        .toggle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: 0.3s;
+            border-radius: 24px;
+            border: 2px solid #777;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #00ff00;
+            border-color: #00ff00;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+            background-color: #000;
+        }
+
+        input:focus + .toggle-slider {
+            box-shadow: 0 0 5px #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <h1>✈️ MCDU Accessibility</h1>
+
+    <div class="status">
+        <div class="status-item">
+            <span class="status-label">Extension Status:</span>
+            <span class="status-value">Active ✓</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Target:</span>
+            <span class="status-value">localhost:8083</span>
+        </div>
+        <div class="toggle-container">
+            <span class="status-label">Keyboard Hotkeys:</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="hotkeyToggle" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h2>How to Use:</h2>
+        <ul>
+            <li>Open the Fenix MCDU web page</li>
+            <li>The accessible interface will appear automatically</li>
+            <li>Use <kbd>Alt+M</kbd> to toggle the interface</li>
+            <li>Use <kbd>F1-F12</kbd> for Line Select Keys</li>
+            <li>Type <kbd>A-Z</kbd> and <kbd>0-9</kbd> directly</li>
+            <li>Use <kbd>Ctrl+I</kbd>, <kbd>Ctrl+F</kbd>, <kbd>Ctrl+U</kbd>, etc. for functions</li>
+            <li>Toggle hotkeys on/off using the switch above</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <p>Fenix A320 MCDU Accessibility v2.0</p>
+        <p>Making flight simulation accessible to all</p>
+    </div>
+
+    <script>
+        // Load hotkey state when popup opens
+        document.addEventListener('DOMContentLoaded', async () => {
+            const toggle = document.getElementById('hotkeyToggle');
+
+            // Get current hotkey state from content script
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            if (tabs[0]) {
+                try {
+                    const response = await chrome.tabs.sendMessage(tabs[0].id, {
+                        type: 'GET_HOTKEYS_STATE'
+                    });
+                    if (response) {
+                        toggle.checked = response.enabled;
+                    }
+                } catch (error) {
+                    console.log('Could not get hotkey state:', error);
+                }
+            }
+
+            // Handle toggle changes
+            toggle.addEventListener('change', async (e) => {
+                const enabled = e.target.checked;
+
+                if (tabs[0]) {
+                    try {
+                        await chrome.tabs.sendMessage(tabs[0].id, {
+                            type: 'TOGGLE_HOTKEYS',
+                            enabled: enabled
+                        });
+                        console.log(`Hotkeys ${enabled ? 'enabled' : 'disabled'}`);
+                    } catch (error) {
+                        console.error('Error toggling hotkeys:', error);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
